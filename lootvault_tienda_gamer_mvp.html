@@ -1,0 +1,1084 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LootVault | Recargas Gamer & Suscripciones Digitales</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Rajdhani para toques gamer -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Rajdhani', 'sans-serif'],
+                    },
+                    colors: {
+                        vault: {
+                            bg: '#09090f',
+                            card: '#12131f',
+                            cardHover: '#181a29',
+                            border: '#23263a',
+                            cyan: '#00f0ff',
+                            purple: '#9d4edd',
+                            accent: '#7b2cbf'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #09090f;
+            color: #f3f4f6;
+            overflow-x: hidden;
+        }
+        /* Scrollbar personalizada */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #09090f;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #23263a;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #00f0ff;
+        }
+        .neon-glow-cyan {
+            box-shadow: 0 0 15px rgba(0, 240, 255, 0.25);
+        }
+        .neon-glow-purple {
+            box-shadow: 0 0 20px rgba(157, 78, 221, 0.3);
+        }
+        .card-gradient {
+            background: linear-gradient(145deg, #141624 0%, #0e0f19 100%);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-vault-cyan selection:text-vault-bg">
+
+    <!-- Notificación Toast Flotante -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Barra de Navegación Superior -->
+    <header class="sticky top-0 z-30 bg-vault-bg/85 backdrop-blur-md border-b border-vault-border">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+            <!-- Logo -->
+            <div class="flex items-center gap-2.5 cursor-pointer" onclick="resetFilters()">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-vault-purple to-vault-cyan flex items-center justify-center shadow-lg neon-glow-cyan">
+                    <i class="ph-bold ph-vault text-vault-bg text-xl"></i>
+                </div>
+                <div>
+                    <span class="font-display font-bold text-2xl tracking-wider text-white">LOOT<span class="text-vault-cyan">VAULT</span></span>
+                </div>
+            </div>
+
+            <!-- Barra de búsqueda (Desktop) -->
+            <div class="hidden md:flex flex-1 max-w-md relative">
+                <i class="ph ph-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 text-lg"></i>
+                <input type="text" id="search-input-desktop" placeholder="Buscar juego, moneda o suscripción..."
+                    class="w-full bg-vault-card border border-vault-border rounded-xl pl-10 pr-4 py-2 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-vault-cyan transition-colors">
+            </div>
+
+            <!-- Acciones de Usuario -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <!-- Botón Mis Pedidos -->
+                <button onclick="openOrdersModal()" class="flex items-center gap-2 px-3 py-2 rounded-xl bg-vault-card hover:bg-vault-cardHover border border-vault-border text-sm font-medium text-gray-200 transition-all">
+                    <i class="ph-duotone ph-receipt text-vault-purple text-lg"></i>
+                    <span class="hidden sm:inline">Mis Pedidos</span>
+                    <span id="orders-badge" class="bg-vault-purple/20 text-vault-purple text-xs font-bold px-2 py-0.5 rounded-full">0</span>
+                </button>
+
+                <!-- Botón Carrito -->
+                <button onclick="toggleCartDrawer(true)" class="relative flex items-center gap-2 px-3.5 py-2 rounded-xl bg-gradient-to-r from-vault-purple to-vault-accent hover:opacity-95 text-white text-sm font-semibold shadow-lg transition-all">
+                    <i class="ph-bold ph-shopping-cart text-lg"></i>
+                    <span class="hidden sm:inline">Carrito</span>
+                    <span id="cart-badge" class="bg-vault-cyan text-vault-bg text-xs font-extrabold px-2 py-0.5 rounded-full">0</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Barra de búsqueda (Móvil) -->
+        <div class="md:hidden px-4 pb-3">
+            <div class="relative">
+                <i class="ph ph-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400"></i>
+                <input type="text" id="search-input-mobile" placeholder="Buscar Free Fire, Game Pass, OSRS..."
+                    class="w-full bg-vault-card border border-vault-border rounded-xl pl-10 pr-4 py-2 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-vault-cyan">
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Banner Compacto -->
+    <section class="relative overflow-hidden border-b border-vault-border bg-gradient-to-b from-[#131126] to-vault-bg">
+        <div class="absolute inset-0 opacity-20 pointer-events-none" style="background-image: radial-gradient(#00f0ff 1px, transparent 1px); background-size: 24px 24px;"></div>
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 relative z-10 flex flex-col md:flex-row items-center justify-between gap-6">
+            <div class="text-center md:text-left max-w-2xl">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-vault-cyan/10 border border-vault-cyan/30 text-vault-cyan text-xs font-semibold mb-3">
+                    <span class="w-2 h-2 rounded-full bg-vault-cyan animate-ping"></span>
+                    ENTREGA AUTOMÁTICA 24/7 • SIN COMISIONES OCULTAS
+                </div>
+                <h1 class="font-display font-bold text-3xl sm:text-5xl text-white tracking-tight leading-tight">
+                    Recarga tus juegos y <span class="text-transparent bg-clip-text bg-gradient-to-r from-vault-cyan to-vault-purple">sube de nivel</span> al instante
+                </h1>
+                <p class="mt-2.5 text-gray-400 text-sm sm:text-base">
+                    Monedas oficiales, membresías y suscripciones digitales directo a tu ID o correo en segundos.
+                </p>
+            </div>
+            <!-- Badges de confianza rápidos -->
+            <div class="grid grid-cols-2 gap-3 w-full md:w-auto shrink-0">
+                <div class="bg-vault-card/90 border border-vault-border rounded-2xl p-3.5 flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-vault-cyan/10 text-vault-cyan flex items-center justify-center text-xl">
+                        <i class="ph-fill ph-lightning"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs text-gray-400">Tiempo medio</p>
+                        <p class="text-sm font-bold text-white">&lt; 30 Segundos</p>
+                    </div>
+                </div>
+                <div class="bg-vault-card/90 border border-vault-border rounded-2xl p-3.5 flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-vault-purple/10 text-vault-purple flex items-center justify-center text-xl">
+                        <i class="ph-fill ph-shield-check"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs text-gray-400">Garantía</p>
+                        <p class="text-sm font-bold text-white">100% Oficial</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contenido Principal: Filtros y Catálogo -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Pestañas de Categoría -->
+        <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+            <div class="flex items-center gap-2 overflow-x-auto pb-1 w-full sm:w-auto" id="category-tabs">
+                <button data-category="all" class="cat-btn active px-4 py-2.5 rounded-xl text-sm font-semibold transition-all bg-vault-cyan text-vault-bg shadow-md">
+                    Todos los productos
+                </button>
+                <button data-category="currency" class="cat-btn px-4 py-2.5 rounded-xl text-sm font-semibold transition-all bg-vault-card text-gray-300 hover:text-white border border-vault-border">
+                    <i class="ph-bold ph-coins mr-1.5"></i>Monedas de Juegos
+                </button>
+                <button data-category="subscription" class="cat-btn px-4 py-2.5 rounded-xl text-sm font-semibold transition-all bg-vault-card text-gray-300 hover:text-white border border-vault-border">
+                    <i class="ph-bold ph-crown mr-1.5"></i>Suscripciones
+                </button>
+            </div>
+            <p id="results-count" class="text-xs text-gray-400 font-medium">Mostrando 9 productos</p>
+        </div>
+
+        <!-- Grid de Productos -->
+        <div id="products-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            <!-- Las tarjetas se renderizan dinámicamente con JS -->
+        </div>
+
+        <!-- Estado Vacío de Búsqueda -->
+        <div id="empty-state" class="hidden text-center py-16 bg-vault-card/40 border border-vault-border rounded-2xl">
+            <i class="ph-duotone ph-game-controller text-5xl text-gray-500 mb-3"></i>
+            <h3 class="text-lg font-bold text-white">No encontramos ese juego o servicio</h3>
+            <p class="text-sm text-gray-400 mt-1">Intenta con otro término o explora todas las categorías.</p>
+            <button onclick="resetFilters()" class="mt-4 px-4 py-2 rounded-xl bg-vault-cyan text-vault-bg text-sm font-bold">
+                Ver todo el catálogo
+            </button>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-vault-border bg-vault-card/50 py-6 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-gray-400">
+            <div class="flex items-center gap-2">
+                <span class="font-display font-bold text-base text-white">LOOT<span class="text-vault-cyan">VAULT</span></span>
+                <span>• MVP Tienda Digital Gamer</span>
+            </div>
+            <p>Simulación interactiva de recargas y suscripciones. Los pedidos se guardan localmente en tu navegador.</p>
+        </div>
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL DE CONFIGURACIÓN DE RECARGA / SUSCRIPCIÓN                       -->
+    <!-- ===================================================================== -->
+    <div id="product-modal" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+        <div class="bg-vault-card border border-vault-border rounded-2xl max-w-xl w-full max-h-[90vh] overflow-y-auto shadow-2xl animate-fadeIn">
+            <!-- Cabecera Modal -->
+            <div class="p-5 border-b border-vault-border flex items-center justify-between sticky top-0 bg-vault-card z-10">
+                <div class="flex items-center gap-3">
+                    <div id="modal-icon-box" class="w-11 h-11 rounded-xl flex items-center justify-center text-2xl"></div>
+                    <div>
+                        <span id="modal-category-tag" class="text-[11px] uppercase tracking-wider font-bold text-vault-cyan"></span>
+                        <h2 id="modal-title" class="font-display font-bold text-xl text-white">Nombre del Juego</h2>
+                    </div>
+                </div>
+                <button onclick="closeProductModal()" class="p-2 rounded-xl bg-vault-bg hover:bg-vault-border text-gray-400 hover:text-white transition-colors">
+                    <i class="ph-bold ph-x text-lg"></i>
+                </button>
+            </div>
+
+            <!-- Cuerpo Modal -->
+            <div class="p-5 space-y-6">
+                <!-- Paso 1: Selección de Paquete -->
+                <div>
+                    <div class="flex items-center justify-between mb-3">
+                        <label class="text-sm font-bold text-white flex items-center gap-2">
+                            <span class="w-5 h-5 rounded-full bg-vault-cyan text-vault-bg text-xs flex items-center justify-center font-extrabold">1</span>
+                            Selecciona tu paquete
+                        </label>
+                        <span class="text-xs text-gray-400">Entrega directa</span>
+                    </div>
+                    <div id="modal-packages-grid" class="grid grid-cols-2 gap-3">
+                        <!-- Paquetes dinámicos -->
+                    </div>
+                </div>
+
+                <!-- Paso 2: Ingreso de ID de Jugador / Correo -->
+                <div>
+                    <div class="flex items-center justify-between mb-2">
+                        <label for="player-id-input" class="text-sm font-bold text-white flex items-center gap-2">
+                            <span class="w-5 h-5 rounded-full bg-vault-purple text-white text-xs flex items-center justify-center font-extrabold">2</span>
+                            <span id="modal-id-label">ID de Jugador</span>
+                        </label>
+                        <!-- Tooltip de ayuda -->
+                        <div class="relative group">
+                            <button type="button" class="text-xs text-vault-cyan hover:underline flex items-center gap-1">
+                                <i class="ph-fill ph-question"></i> ¿Dónde lo encuentro?
+                            </button>
+                            <div id="modal-id-tooltip" class="hidden group-hover:block absolute right-0 bottom-6 w-64 p-3 rounded-xl bg-vault-bg border border-vault-cyan/40 text-xs text-gray-300 shadow-xl z-20">
+                                Ayuda sobre dónde encontrar el ID.
+                            </div>
+                        </div>
+                    </div>
+                    <input type="text" id="player-id-input" placeholder="Ej. 123456789"
+                        class="w-full bg-vault-bg border border-vault-border rounded-xl px-4 py-3 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-vault-cyan transition-colors">
+                    <p id="id-error-msg" class="hidden text-xs text-rose-400 mt-1.5 flex items-center gap-1">
+                        <i class="ph-fill ph-warning-circle"></i> <span>Por favor ingresa un identificador válido.</span>
+                    </p>
+                </div>
+
+                <!-- Resumen y Botón Agregar -->
+                <div class="pt-3 border-t border-vault-border flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <div class="w-full sm:w-auto flex justify-between sm:block">
+                        <span class="text-xs text-gray-400 block">Total a pagar:</span>
+                        <span id="modal-selected-price" class="font-display font-bold text-2xl text-vault-cyan">$0.00</span>
+                    </div>
+                    <button onclick="addSelectedToCart()" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-gradient-to-r from-vault-cyan to-blue-500 hover:opacity-95 text-vault-bg font-bold text-sm flex items-center justify-center gap-2 shadow-lg neon-glow-cyan transition-all">
+                        <i class="ph-bold ph-shopping-cart-simple text-lg"></i>
+                        Agregar al Carrito
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- DRAWER LATERAL DEL CARRITO & CHECKOUT                                 -->
+    <!-- ===================================================================== -->
+    <div id="cart-drawer-backdrop" onclick="toggleCartDrawer(false)" class="fixed inset-0 z-40 bg-black/75 backdrop-blur-xs hidden transition-opacity"></div>
+    <aside id="cart-drawer" class="fixed top-0 right-0 z-50 h-full w-full max-w-md bg-vault-card border-l border-vault-border shadow-2xl transform translate-x-full transition-transform duration-300 flex flex-col">
+        <!-- Cabecera Carrito -->
+        <div class="p-5 border-b border-vault-border flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+                <i class="ph-duotone ph-shopping-bag-open text-vault-cyan text-2xl"></i>
+                <h2 class="font-display font-bold text-xl text-white">Tu Carrito Gamer</h2>
+            </div>
+            <button onclick="toggleCartDrawer(false)" class="p-2 rounded-xl bg-vault-bg hover:bg-vault-border text-gray-400 hover:text-white">
+                <i class="ph-bold ph-x text-lg"></i>
+            </button>
+        </div>
+
+        <!-- Lista de Artículos -->
+        <div id="cart-items-container" class="flex-1 overflow-y-auto p-5 space-y-3">
+            <!-- Items dinámicos -->
+        </div>
+
+        <!-- Footer Checkout del Carrito -->
+        <div id="cart-footer" class="p-5 border-t border-vault-border bg-vault-bg/80 space-y-4">
+            <!-- Método de Pago -->
+            <div>
+                <label class="text-xs font-semibold uppercase tracking-wider text-gray-400 block mb-2">Método de Pago</label>
+                <div class="grid grid-cols-2 gap-2" id="payment-methods">
+                    <button type="button" data-method="Tarjeta Crédito/Débito" class="pay-method-btn active flex items-center gap-2 p-2.5 rounded-xl border border-vault-cyan bg-vault-cyan/10 text-xs font-semibold text-white text-left">
+                        <i class="ph-duotone ph-credit-card text-vault-cyan text-base"></i> Tarjeta
+                    </button>
+                    <button type="button" data-method="Pago Móvil / Transf." class="pay-method-btn flex items-center gap-2 p-2.5 rounded-xl border border-vault-border bg-vault-card text-xs font-semibold text-gray-300 hover:border-gray-500 text-left">
+                        <i class="ph-duotone ph-device-mobile text-vault-purple text-base"></i> Pago Móvil
+                    </button>
+                    <button type="button" data-method="Binance Pay / USDT" class="pay-method-btn flex items-center gap-2 p-2.5 rounded-xl border border-vault-border bg-vault-card text-xs font-semibold text-gray-300 hover:border-gray-500 text-left">
+                        <i class="ph-duotone ph-currency-btc text-amber-400 text-base"></i> Binance Pay
+                    </button>
+                    <button type="button" data-method="Saldo LootWallet" class="pay-method-btn flex items-center gap-2 p-2.5 rounded-xl border border-vault-border bg-vault-card text-xs font-semibold text-gray-300 hover:border-gray-500 text-left">
+                        <i class="ph-duotone ph-wallet text-emerald-400 text-base"></i> LootWallet
+                    </button>
+                </div>
+            </div>
+
+            <!-- Totales -->
+            <div class="space-y-1.5 text-sm pt-2 border-t border-vault-border">
+                <div class="flex justify-between text-gray-400">
+                    <span>Subtotal</span>
+                    <span id="cart-subtotal">$0.00</span>
+                </div>
+                <div class="flex justify-between text-gray-400">
+                    <span>Comisión de servicio</span>
+                    <span class="text-emerald-400 font-medium">GRATIS ($0.00)</span>
+                </div>
+                <div class="flex justify-between text-base font-bold text-white pt-1">
+                    <span>Total a Pagar</span>
+                    <span id="cart-total" class="font-display text-xl text-vault-cyan">$0.00</span>
+                </div>
+            </div>
+
+            <!-- Botón Pagar -->
+            <button id="checkout-btn" onclick="processCheckout()" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-vault-purple to-vault-cyan text-vault-bg font-extrabold text-sm tracking-wide uppercase shadow-lg neon-glow-purple hover:opacity-95 transition-all flex items-center justify-center gap-2">
+                <i class="ph-bold ph-lock-key text-lg"></i>
+                Completar Recarga Instantánea
+            </button>
+        </div>
+    </aside>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL DE RECIBO DE COMPRA EXITOSA                                     -->
+    <!-- ===================================================================== -->
+    <div id="receipt-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/85 backdrop-blur-md">
+        <div class="bg-vault-card border border-vault-cyan/50 rounded-2xl max-w-md w-full p-6 shadow-2xl text-center relative overflow-hidden">
+            <div class="w-16 h-16 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-400 flex items-center justify-center mx-auto mb-4 text-3xl">
+                <i class="ph-bold ph-check-circle"></i>
+            </div>
+            <h2 class="font-display font-bold text-2xl text-white">¡Recarga Completada!</h2>
+            <p class="text-xs text-gray-400 mt-1">Tus monedas y suscripciones han sido enviadas automáticamente.</p>
+
+            <!-- Detalles del Recibo -->
+            <div class="mt-5 bg-vault-bg border border-vault-border rounded-xl p-4 text-left space-y-2.5 text-xs">
+                <div class="flex justify-between">
+                    <span class="text-gray-400">Código de Orden:</span>
+                    <span id="receipt-order-id" class="font-mono font-bold text-vault-cyan">#LV-00000</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-gray-400">Método de Pago:</span>
+                    <span id="receipt-method" class="text-white font-medium">Tarjeta</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-gray-400">Estado:</span>
+                    <span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 font-semibold">Entregado al instante</span>
+                </div>
+                <div class="border-t border-vault-border pt-2 space-y-1.5" id="receipt-items-list">
+                    <!-- Items comprados -->
+                </div>
+                <div class="border-t border-vault-border pt-2 flex justify-between text-sm font-bold text-white">
+                    <span>Total Pagado:</span>
+                    <span id="receipt-total" class="text-vault-cyan">$0.00</span>
+                </div>
+            </div>
+
+            <div class="mt-6 flex gap-3">
+                <button onclick="closeReceiptAndViewOrders()" class="flex-1 py-2.5 rounded-xl bg-vault-bg border border-vault-border hover:border-vault-purple text-xs font-semibold text-white transition-colors">
+                    Ver Mis Pedidos
+                </button>
+                <button onclick="closeReceiptModal()" class="flex-1 py-2.5 rounded-xl bg-vault-cyan text-vault-bg text-xs font-bold hover:opacity-90 transition-opacity">
+                    Seguir Comprando
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL HISTORIAL "MIS PEDIDOS"                                         -->
+    <!-- ===================================================================== -->
+    <div id="orders-modal" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+        <div class="bg-vault-card border border-vault-border rounded-2xl max-w-2xl w-full max-h-[85vh] flex flex-col shadow-2xl">
+            <div class="p-5 border-b border-vault-border flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <i class="ph-duotone ph-receipt text-vault-purple text-2xl"></i>
+                    <div>
+                        <h2 class="font-display font-bold text-xl text-white">Historial de Pedidos y Suscripciones</h2>
+                        <p class="text-xs text-gray-400">Tus compras guardadas localmente en LootVault</p>
+                    </div>
+                </div>
+                <button onclick="closeOrdersModal()" class="p-2 rounded-xl bg-vault-bg hover:bg-vault-border text-gray-400 hover:text-white">
+                    <i class="ph-bold ph-x text-lg"></i>
+                </button>
+            </div>
+
+            <div id="orders-list-container" class="p-5 overflow-y-auto flex-1 space-y-4">
+                <!-- Historial dinámico -->
+            </div>
+
+            <div class="p-4 border-t border-vault-border bg-vault-bg/60 flex justify-between items-center">
+                <button onclick="clearOrderHistory()" class="text-xs text-rose-400 hover:underline">
+                    Limpiar historial de prueba
+                </button>
+                <button onclick="closeOrdersModal()" class="px-4 py-2 rounded-xl bg-vault-card border border-vault-border text-xs font-semibold text-white hover:bg-vault-border">
+                    Cerrar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- LÓGICA DE LA APLICACIÓN (JAVASCRIPT)                                  -->
+    <!-- ===================================================================== -->
+    <script>
+        // 1. BASE DE DATOS SIMULADA DE PRODUCTOS (Catálogo MVP)
+        const CATALOG = [
+            {
+                id: 'ff-diamonds',
+                name: 'Free Fire Diamantes',
+                category: 'currency',
+                publisher: 'Garena',
+                badge: 'Recarga Directa',
+                color: 'from-amber-500 to-orange-600',
+                icon: 'ph-diamond',
+                idLabel: 'ID de Jugador (UID)',
+                idPlaceholder: 'Ej. 2491048291',
+                idTooltip: 'Abre Free Fire, toca tu avatar en la esquina superior izquierda y copia tu UID numérico debajo de tu nombre.',
+                validateRegex: /^[0-9]{6,14}$/,
+                packages: [
+                    { id: 'ff-100', name: '100 + 10 Diamantes', bonus: '+10% Bono', price: 1.10 },
+                    { id: 'ff-310', name: '310 + 31 Diamantes', bonus: 'Más popular', price: 3.25 },
+                    { id: 'ff-520', name: '520 + 52 Diamantes', bonus: '+10% Bono', price: 5.40 },
+                    { id: 'ff-1060', name: '1,060 + 106 Diamantes', bonus: 'Mejor valor', price: 10.80 }
+                ]
+            },
+            {
+                id: 'osrs-bonds',
+                name: 'Old School RuneScape Bonds',
+                category: 'currency',
+                publisher: 'Jagex',
+                badge: 'Entrega Instantánea',
+                color: 'from-yellow-500 to-amber-700',
+                icon: 'ph-coins',
+                idLabel: 'Nombre de Personaje (RSN)',
+                idPlaceholder: 'Ej. Zezima_OSRS',
+                idTooltip: 'Ingresa el nombre exacto de tu personaje dentro del juego (Character Name) para acreditar los Bonds.',
+                validateRegex: /^[a-zA-Z0-9 _-]{1,12}$/,
+                packages: [
+                    { id: 'osrs-1', name: '1 Old School Bond (14 días)', bonus: '', price: 7.99 },
+                    { id: 'osrs-3', name: '3 Old School Bonds', bonus: 'Más popular', price: 23.50 },
+                    { id: 'osrs-5', name: '5 Old School Bonds', bonus: 'Ahorra 5%', price: 38.00 },
+                    { id: 'osrs-10', name: '10 Old School Bonds', bonus: 'Pack Clan', price: 74.99 }
+                ]
+            },
+            {
+                id: 'valorant-vp',
+                name: 'Valorant Points (VP)',
+                category: 'currency',
+                publisher: 'Riot Games',
+                badge: 'Región LATAM/NA',
+                color: 'from-rose-500 to-red-700',
+                icon: 'ph-crosshair',
+                idLabel: 'Riot ID (Nombre#Tag)',
+                idPlaceholder: 'Ej. JettMain#LAS',
+                idTooltip: 'Pasa el cursor sobre tu tarjeta de jugador en el cliente de Valorant para ver tu Nombre#Tag completo.',
+                validateRegex: /^.{2,16}#[a-zA-Z0-9]{2,5}$/,
+                packages: [
+                    { id: 'vp-475', name: '475 Valorant Points', bonus: '', price: 4.99 },
+                    { id: 'vp-1000', name: '1,000 Valorant Points', bonus: 'Más popular', price: 9.99 },
+                    { id: 'vp-2050', name: '2,050 Valorant Points', bonus: '+150 VP Extra', price: 19.99 },
+                    { id: 'vp-3650', name: '3,650 Valorant Points', bonus: '+400 VP Extra', price: 34.99 }
+                ]
+            },
+            {
+                id: 'roblox-robux',
+                name: 'Roblox Robux Digital',
+                category: 'currency',
+                publisher: 'Roblox Corp',
+                badge: 'Global',
+                color: 'from-slate-400 to-zinc-600',
+                icon: 'ph-cube',
+                idLabel: 'Usuario de Roblox (@Username)',
+                idPlaceholder: 'Ej. Builderman',
+                idTooltip: 'Ingresa tu nombre de usuario exacto de Roblox (sin el @) para recibir el crédito en tu cuenta.',
+                validateRegex: /^[a-zA-Z0-9_]{3,20}$/,
+                packages: [
+                    { id: 'rbx-400', name: '400 Robux', bonus: '', price: 4.99 },
+                    { id: 'rbx-800', name: '800 Robux', bonus: 'Más popular', price: 9.99 },
+                    { id: 'rbx-1700', name: '1,700 Robux', bonus: '+10% Bono', price: 19.99 },
+                    { id: 'rbx-4500', name: '4,500 Robux', bonus: 'Pro Pack', price: 49.99 }
+                ]
+            },
+            {
+                id: 'mc-minecoins',
+                name: 'Minecraft Minecoins',
+                category: 'currency',
+                publisher: 'Mojang / Xbox',
+                badge: 'Bedrock Edition',
+                color: 'from-emerald-500 to-green-700',
+                icon: 'ph-mountains',
+                idLabel: 'Gamertag de Xbox / Microsoft',
+                idPlaceholder: 'Ej. SteveCraft99',
+                idTooltip: 'Tu Gamertag asociado a Minecraft Bedrock Edition donde se acreditarán las Minecoins.',
+                validateRegex: /^[a-zA-Z0-9 #]{3,16}$/,
+                packages: [
+                    { id: 'mc-1720', name: '1,720 Minecoins', bonus: 'Más popular', price: 9.99 },
+                    { id: 'mc-3500', name: '3,500 Minecoins', bonus: '+300 Extra', price: 19.99 }
+                ]
+            },
+            {
+                id: 'xbox-gamepass',
+                name: 'Xbox Game Pass Ultimate',
+                category: 'subscription',
+                publisher: 'Microsoft',
+                badge: 'Consola + PC + Cloud',
+                color: 'from-green-500 to-emerald-800',
+                icon: 'ph-game-controller',
+                idLabel: 'Correo de cuenta Microsoft',
+                idPlaceholder: 'Ej. jugador@outlook.com',
+                idTooltip: 'Ingresa el correo electrónico de tu cuenta Microsoft/Xbox donde activaremos la membresía Ultimate.',
+                validateRegex: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+                packages: [
+                    { id: 'gp-1m', name: '1 Mes Ultimate', bonus: 'Renovable', price: 12.99 },
+                    { id: 'gp-3m', name: '3 Meses Ultimate', bonus: 'Más popular', price: 34.99 },
+                    { id: 'gp-12m', name: '12 Meses Ultimate', bonus: 'Ahorra 25%', price: 115.00 }
+                ]
+            },
+            {
+                id: 'ps-plus',
+                name: 'PlayStation Plus Extra',
+                category: 'subscription',
+                publisher: 'Sony Interactive',
+                badge: 'PS4 / PS5',
+                color: 'from-blue-600 to-indigo-800',
+                icon: 'ph-joystick',
+                idLabel: 'Correo PSN o Online ID',
+                idPlaceholder: 'Ej. gamer_ps5@gmail.com',
+                idTooltip: 'Ingresa el correo vinculado a tu cuenta PlayStation Network para enviar el código/activación.',
+                validateRegex: /^.{4,40}$/,
+                packages: [
+                    { id: 'ps-1m', name: '1 Mes PS Plus Extra', bonus: '', price: 14.99 },
+                    { id: 'ps-3m', name: '3 Meses PS Plus Extra', bonus: 'Más popular', price: 39.99 },
+                    { id: 'ps-12m', name: '12 Meses PS Plus Extra', bonus: 'Mejor precio', price: 129.99 }
+                ]
+            },
+            {
+                id: 'discord-nitro',
+                name: 'Discord Nitro Boost',
+                category: 'subscription',
+                publisher: 'Discord Inc.',
+                badge: '2 Mejoras incluidas',
+                color: 'from-indigo-500 to-purple-700',
+                icon: 'ph-discord-logo',
+                idLabel: 'Usuario de Discord o Correo',
+                idPlaceholder: 'Ej. usuario_discord',
+                idTooltip: 'Tu nombre de usuario único de Discord o correo registrado para enviar el enlace de regalo Nitro.',
+                validateRegex: /^.{3,32}$/,
+                packages: [
+                    { id: 'dn-1m', name: '1 Mes Discord Nitro', bonus: 'Más popular', price: 9.99 },
+                    { id: 'dn-12m', name: '1 Año Discord Nitro', bonus: '2 Meses Gratis', price: 99.99 }
+                ]
+            },
+            {
+                id: 'spotify-duo',
+                name: 'Spotify Premium Individual',
+                category: 'subscription',
+                publisher: 'Spotify',
+                badge: 'Uso Personal',
+                color: 'from-emerald-400 to-teal-700',
+                icon: 'ph-spotify-logo',
+                idLabel: 'Correo de tu cuenta Spotify',
+                idPlaceholder: 'Ej. musica@gmail.com',
+                idTooltip: 'Correo electrónico asociado a tu perfil de Spotify para activar el plan sin anuncios.',
+                validateRegex: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+                packages: [
+                    { id: 'sp-1m', name: '1 Mes Premium', bonus: '', price: 5.99 },
+                    { id: 'sp-6m', name: '6 Meses Premium', bonus: 'Más popular', price: 32.99 },
+                    { id: 'sp-12m', name: '12 Meses Premium', bonus: 'Ahorra 18%', price: 59.00 }
+                ]
+            }
+        ];
+
+        // 2. ESTADO GLOBAL DE LA APLICACIÓN
+        let state = {
+            category: 'all',
+            searchQuery: '',
+            selectedProduct: null,
+            selectedPackage: null,
+            cart: JSON.parse(localStorage.getItem('lootvault_cart')) || [],
+            orders: JSON.parse(localStorage.getItem('lootvault_orders')) || [],
+            paymentMethod: 'Tarjeta Crédito/Débito'
+        };
+
+        // 3. INICIALIZACIÓN
+        document.addEventListener('DOMContentLoaded', () => {
+            renderCatalog();
+            updateCartUI();
+            updateOrdersBadge();
+            setupEventListeners();
+        });
+
+        function setupEventListeners() {
+            // Filtros de Categoría
+            document.querySelectorAll('.cat-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.cat-btn').forEach(b => {
+                        b.classList.remove('bg-vault-cyan', 'text-vault-bg', 'shadow-md');
+                        b.classList.add('bg-vault-card', 'text-gray-300', 'border', 'border-vault-border');
+                    });
+                    btn.classList.remove('bg-vault-card', 'text-gray-300', 'border', 'border-vault-border');
+                    btn.classList.add('bg-vault-cyan', 'text-vault-bg', 'shadow-md');
+
+                    state.category = btn.dataset.category;
+                    renderCatalog();
+                });
+            });
+
+            // Buscadores (Desktop y Móvil sincronizados)
+            const searchDesktop = document.getElementById('search-input-desktop');
+            const searchMobile = document.getElementById('search-input-mobile');
+
+            const handleSearch = (val) => {
+                state.searchQuery = val.toLowerCase().trim();
+                searchDesktop.value = val;
+                searchMobile.value = val;
+                renderCatalog();
+            };
+
+            searchDesktop.addEventListener('input', (e) => handleSearch(e.target.value));
+            searchMobile.addEventListener('input', (e) => handleSearch(e.target.value));
+
+            // Selección de método de pago
+            document.querySelectorAll('.pay-method-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.pay-method-btn').forEach(b => {
+                        b.classList.remove('border-vault-cyan', 'bg-vault-cyan/10', 'text-white');
+                        b.classList.add('border-vault-border', 'bg-vault-card', 'text-gray-300');
+                    });
+                    btn.classList.remove('border-vault-border', 'bg-vault-card', 'text-gray-300');
+                    btn.classList.add('border-vault-cyan', 'bg-vault-cyan/10', 'text-white');
+                    state.paymentMethod = btn.dataset.method;
+                });
+            });
+        }
+
+        function resetFilters() {
+            state.category = 'all';
+            state.searchQuery = '';
+            document.getElementById('search-input-desktop').value = '';
+            document.getElementById('search-input-mobile').value = '';
+            document.querySelector('.cat-btn[data-category="all"]').click();
+        }
+
+        // 4. RENDERIZADO DEL CATÁLOGO
+        function renderCatalog() {
+            const grid = document.getElementById('products-grid');
+            const emptyState = document.getElementById('empty-state');
+            const resultsCount = document.getElementById('results-count');
+
+            const filtered = CATALOG.filter(item => {
+                const matchCat = state.category === 'all' || item.category === state.category;
+                const matchQuery = item.name.toLowerCase().includes(state.searchQuery) ||
+                                   item.publisher.toLowerCase().includes(state.searchQuery);
+                return matchCat && matchQuery;
+            });
+
+            resultsCount.textContent = `Mostrando ${filtered.length} producto${filtered.length === 1 ? '' : 's'}`;
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            grid.innerHTML = filtered.map(product => {
+                const minPrice = Math.min(...product.packages.map(p => p.price)).toFixed(2);
+                const catLabel = product.category === 'currency' ? 'Moneda Gamer' : 'Suscripción';
+
+                return `
+                    <div onclick="openProductModal('${product.id}')" class="group card-gradient border border-vault-border hover:border-vault-cyan/60 rounded-2xl p-5 cursor-pointer transition-all duration-200 hover:-translate-y-1 hover:shadow-xl flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-start justify-between gap-3 mb-4">
+                                <div class="w-13 h-13 p-3 rounded-2xl bg-gradient-to-br ${product.color} text-white shadow-lg flex items-center justify-center text-2xl">
+                                    <i class="ph-bold ${product.icon}"></i>
+                                </div>
+                                <span class="px-2.5 py-1 rounded-lg bg-vault-bg border border-vault-border text-[11px] font-semibold text-gray-300">
+                                    ${product.badge}
+                                </span>
+                            </div>
+
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-vault-cyan">${catLabel} • ${product.publisher}</span>
+                            <h3 class="font-display font-bold text-xl text-white mt-0.5 group-hover:text-vault-cyan transition-colors">${product.name}</h3>
+                        </div>
+
+                        <div class="mt-5 pt-4 border-t border-vault-border/80 flex items-center justify-between">
+                            <div>
+                                <span class="text-[11px] text-gray-400 block">Desde</span>
+                                <span class="font-display font-bold text-lg text-white">$${minPrice}</span>
+                            </div>
+                            <span class="px-3.5 py-2 rounded-xl bg-vault-bg group-hover:bg-vault-cyan group-hover:text-vault-bg text-xs font-bold text-vault-cyan border border-vault-cyan/30 transition-all flex items-center gap-1.5">
+                                Recargar <i class="ph-bold ph-arrow-right"></i>
+                            </span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // 5. MODAL DE COMPRA DIRECTA (CONFIGURACIÓN)
+        function openProductModal(productId) {
+            const product = CATALOG.find(p => p.id === productId);
+            if (!product) return;
+
+            state.selectedProduct = product;
+            // Seleccionar por defecto el paquete "Más popular" o el primero
+            state.selectedPackage = product.packages.find(p => p.bonus === 'Más popular') || product.packages[0];
+
+            // Poblar datos del modal
+            const iconBox = document.getElementById('modal-icon-box');
+            iconBox.className = `w-11 h-11 rounded-xl bg-gradient-to-br ${product.color} text-white flex items-center justify-center text-2xl shadow-md`;
+            iconBox.innerHTML = `<i class="ph-bold ${product.icon}"></i>`;
+
+            document.getElementById('modal-category-tag').textContent = product.category === 'currency' ? 'Moneda de Juego' : 'Suscripción Digital';
+            document.getElementById('modal-title').textContent = product.name;
+            document.getElementById('modal-id-label').textContent = product.idLabel;
+            document.getElementById('modal-id-tooltip').textContent = product.idTooltip;
+
+            const idInput = document.getElementById('player-id-input');
+            idInput.value = '';
+            idInput.placeholder = product.idPlaceholder;
+            document.getElementById('id-error-msg').classList.add('hidden');
+
+            renderModalPackages();
+
+            const modal = document.getElementById('product-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeProductModal() {
+            const modal = document.getElementById('product-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function renderModalPackages() {
+            const grid = document.getElementById('modal-packages-grid');
+            const product = state.selectedProduct;
+
+            grid.innerHTML = product.packages.map(pkg => {
+                const isSelected = state.selectedPackage.id === pkg.id;
+                return `
+                    <div onclick="selectPackage('${pkg.id}')" class="relative p-3.5 rounded-xl border cursor-pointer transition-all ${
+                        isSelected
+                        ? 'border-vault-cyan bg-vault-cyan/10 shadow-md'
+                        : 'border-vault-border bg-vault-bg hover:border-gray-500'
+                    }">
+                        ${pkg.bonus ? `<span class="absolute -top-2.5 right-2.5 px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase ${isSelected ? 'bg-vault-cyan text-vault-bg' : 'bg-vault-purple text-white'}">${pkg.bonus}</span>` : ''}
+                        <p class="text-xs sm:text-sm font-bold text-white pr-2">${pkg.name}</p>
+                        <p class="font-display font-bold text-base text-vault-cyan mt-1">$${pkg.price.toFixed(2)}</p>
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('modal-selected-price').textContent = `$${state.selectedPackage.price.toFixed(2)}`;
+        }
+
+        function selectPackage(pkgId) {
+            state.selectedPackage = state.selectedProduct.packages.find(p => p.id === pkgId);
+            renderModalPackages();
+        }
+
+        function addSelectedToCart() {
+            const idInput = document.getElementById('player-id-input');
+            const errorMsg = document.getElementById('id-error-msg');
+            const playerIdVal = idInput.value.trim();
+
+            // Validación básica del ID / Correo
+            if (!playerIdVal || !state.selectedProduct.validateRegex.test(playerIdVal)) {
+                errorMsg.querySelector('span').textContent = `Formato inválido. ${state.selectedProduct.idPlaceholder}`;
+                errorMsg.classList.remove('hidden');
+                idInput.focus();
+                return;
+            }
+
+            errorMsg.classList.add('hidden');
+
+            // Verificar si ya existe mismo paquete + mismo ID en el carrito
+            const existingIndex = state.cart.findIndex(item =>
+                item.packageId === state.selectedPackage.id && item.playerId.toLowerCase() === playerIdVal.toLowerCase()
+            );
+
+            if (existingIndex > -1) {
+                state.cart[existingIndex].quantity += 1;
+            } else {
+                state.cart.push({
+                    cartItemId: 'ci-' + Date.now(),
+                    productId: state.selectedProduct.id,
+                    productName: state.selectedProduct.name,
+                    packageId: state.selectedPackage.id,
+                    packageName: state.selectedPackage.name,
+                    price: state.selectedPackage.price,
+                    playerId: playerIdVal,
+                    quantity: 1
+                });
+            }
+
+            saveCart();
+            updateCartUI();
+            closeProductModal();
+            showToast(`Agregado: ${state.selectedPackage.name}`, 'success');
+            toggleCartDrawer(true);
+        }
+
+        // 6. GESTIÓN DEL CARRITO LATERAL
+        function toggleCartDrawer(open) {
+            const drawer = document.getElementById('cart-drawer');
+            const backdrop = document.getElementById('cart-drawer-backdrop');
+
+            if (open) {
+                backdrop.classList.remove('hidden');
+                drawer.classList.remove('translate-x-full');
+            } else {
+                backdrop.classList.add('hidden');
+                drawer.classList.add('translate-x-full');
+            }
+        }
+
+        function saveCart() {
+            localStorage.setItem('lootvault_cart', JSON.stringify(state.cart));
+        }
+
+        function updateCartUI() {
+            const container = document.getElementById('cart-items-container');
+            const footer = document.getElementById('cart-footer');
+            const badge = document.getElementById('cart-badge');
+
+            const totalItems = state.cart.reduce((acc, item) => acc + item.quantity, 0);
+            badge.textContent = totalItems;
+
+            if (state.cart.length === 0) {
+                footer.classList.add('hidden');
+                container.innerHTML = `
+                    <div class="h-full flex flex-col items-center justify-center text-center py-12">
+                        <div class="w-16 h-16 rounded-2xl bg-vault-bg border border-vault-border flex items-center justify-center text-3xl text-gray-500 mb-3">
+                            <i class="ph-duotone ph-shopping-cart"></i>
+                        </div>
+                        <p class="font-bold text-white">Tu carrito está vacío</p>
+                        <p class="text-xs text-gray-400 mt-1 max-w-xs">Selecciona un juego o suscripción del catálogo para realizar tu recarga.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            footer.classList.remove('hidden');
+            let subtotal = 0;
+
+            container.innerHTML = state.cart.map(item => {
+                const itemTotal = item.price * item.quantity;
+                subtotal += itemTotal;
+
+                return `
+                    <div class="bg-vault-bg border border-vault-border rounded-xl p-3.5 flex flex-col gap-2.5">
+                        <div class="flex justify-between items-start gap-2">
+                            <div>
+                                <span class="text-[11px] font-semibold text-vault-cyan">${item.productName}</span>
+                                <h4 class="text-sm font-bold text-white">${item.packageName}</h4>
+                                <div class="inline-flex items-center gap-1.5 mt-1 px-2 py-0.5 rounded bg-vault-card border border-vault-border text-[11px] text-gray-300">
+                                    <i class="ph-fill ph-user-circle text-vault-purple"></i>
+                                    <span class="font-mono">${item.playerId}</span>
+                                </div>
+                            </div>
+                            <button onclick="removeCartItem('${item.cartItemId}')" class="text-gray-500 hover:text-rose-400 p-1 transition-colors" title="Eliminar">
+                                <i class="ph-bold ph-trash"></i>
+                            </button>
+                        </div>
+
+                        <div class="flex items-center justify-between pt-2 border-t border-vault-border/60">
+                            <div class="flex items-center gap-2 bg-vault-card rounded-lg border border-vault-border p-1">
+                                <button onclick="changeItemQty('${item.cartItemId}', -1)" class="w-6 h-6 rounded flex items-center justify-center text-gray-300 hover:bg-vault-border">-</button>
+                                <span class="text-xs font-bold text-white px-1.5">${item.quantity}</span>
+                                <button onclick="changeItemQty('${item.cartItemId}', 1)" class="w-6 h-6 rounded flex items-center justify-center text-gray-300 hover:bg-vault-border">+</button>
+                            </div>
+                            <span class="font-display font-bold text-base text-white">$${itemTotal.toFixed(2)}</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('cart-subtotal').textContent = `$${subtotal.toFixed(2)}`;
+            document.getElementById('cart-total').textContent = `$${subtotal.toFixed(2)}`;
+        }
+
+        function changeItemQty(cartItemId, delta) {
+            const index = state.cart.findIndex(i => i.cartItemId === cartItemId);
+            if (index === -1) return;
+
+            state.cart[index].quantity += delta;
+            if (state.cart[index].quantity <= 0) {
+                state.cart.splice(index, 1);
+            }
+            saveCart();
+            updateCartUI();
+        }
+
+        function removeCartItem(cartItemId) {
+            state.cart = state.cart.filter(i => i.cartItemId !== cartItemId);
+            saveCart();
+            updateCartUI();
+        }
+
+        // 7. CHECKOUT SIMULADO Y PERSISTENCIA EN "MIS PEDIDOS"
+        function processCheckout() {
+            if (state.cart.length === 0) return;
+
+            const btn = document.getElementById('checkout-btn');
+            const originalHTML = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = `<i class="ph-bold ph-spinner animate-spin text-lg"></i> Procesando envío...`;
+
+            setTimeout(() => {
+                const orderCode = 'LV-' + Math.floor(100000 + Math.random() * 900000);
+                const totalAmount = state.cart.reduce((acc, item) => acc + (item.price * item.quantity), 0);
+
+                const newOrder = {
+                    orderId: orderCode,
+                    date: new Date().toLocaleString('es-ES', { dateStyle: 'medium', timeStyle: 'short' }),
+                    paymentMethod: state.paymentMethod,
+                    status: 'Entregado al instante',
+                    total: totalAmount,
+                    items: [...state.cart]
+                };
+
+                // Guardar en historial
+                state.orders.unshift(newOrder);
+                localStorage.setItem('lootvault_orders', JSON.stringify(state.orders));
+
+                // Vaciar carrito
+                state.cart = [];
+                saveCart();
+                updateCartUI();
+                updateOrdersBadge();
+
+                // Restaurar botón y cerrar drawer
+                btn.disabled = false;
+                btn.innerHTML = originalHTML;
+                toggleCartDrawer(false);
+
+                // Mostrar recibo
+                showReceiptModal(newOrder);
+            }, 900);
+        }
+
+        function showReceiptModal(order) {
+            document.getElementById('receipt-order-id').textContent = `#${order.orderId}`;
+            document.getElementById('receipt-method').textContent = order.paymentMethod;
+            document.getElementById('receipt-total').textContent = `$${order.total.toFixed(2)}`;
+
+            document.getElementById('receipt-items-list').innerHTML = order.items.map(i => `
+                <div class="flex justify-between items-center text-gray-300">
+                    <span>${i.quantity}x ${i.packageName} <span class="text-gray-500">(${i.playerId})</span></span>
+                    <span class="font-semibold text-white">$${(i.price * i.quantity).toFixed(2)}</span>
+                </div>
+            `).join('');
+
+            const modal = document.getElementById('receipt-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeReceiptModal() {
+            const modal = document.getElementById('receipt-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function closeReceiptAndViewOrders() {
+            closeReceiptModal();
+            openOrdersModal();
+        }
+
+        // 8. MODAL DE HISTORIAL DE PEDIDOS
+        function updateOrdersBadge() {
+            document.getElementById('orders-badge').textContent = state.orders.length;
+        }
+
+        function openOrdersModal() {
+            const container = document.getElementById('orders-list-container');
+
+            if (state.orders.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-12">
+                        <i class="ph-duotone ph-package text-5xl text-gray-500 mb-2"></i>
+                        <p class="font-bold text-white">Aún no tienes pedidos registrados</p>
+                        <p class="text-xs text-gray-400 mt-1">Tus recargas de monedas y suscripciones aparecerán aquí.</p>
+                    </div>
+                `;
+            } else {
+                container.innerHTML = state.orders.map(order => `
+                    <div class="bg-vault-bg border border-vault-border rounded-xl p-4 space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-vault-border pb-2.5">
+                            <div>
+                                <span class="font-mono font-bold text-sm text-vault-cyan">#${order.orderId}</span>
+                                <span class="text-xs text-gray-400 ml-2">${order.date}</span>
+                            </div>
+                            <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-[11px] font-bold">
+                                <i class="ph-bold ph-check mr-1"></i>${order.status}
+                            </span>
+                        </div>
+
+                        <div class="space-y-1.5">
+                            ${order.items.map(item => `
+                                <div class="flex justify-between items-center text-xs">
+                                    <div>
+                                        <span class="font-bold text-white">${item.quantity}x ${item.packageName}</span>
+                                        <span class="text-gray-400 block sm:inline sm:ml-2">→ ID/Cuenta: <span class="font-mono text-gray-200">${item.playerId}</span></span>
+                                    </div>
+                                    <span class="font-semibold text-gray-200">$${(item.price * item.quantity).toFixed(2)}</span>
+                                </div>
+                            `).join('')}
+                        </div>
+
+                        <div class="pt-2 border-t border-vault-border/60 flex justify-between items-center text-xs">
+                            <span class="text-gray-400">Pagado vía <strong class="text-gray-200">${order.paymentMethod}</strong></span>
+                            <span class="font-display font-bold text-base text-white">Total: <span class="text-vault-cyan">$${order.total.toFixed(2)}</span></span>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            const modal = document.getElementById('orders-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeOrdersModal() {
+            const modal = document.getElementById('orders-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function clearOrderHistory() {
+            state.orders = [];
+            localStorage.removeItem('lootvault_orders');
+            updateOrdersBadge();
+            openOrdersModal();
+            showToast('Historial de pedidos limpiado', 'info');
+        }
+
+        // 9. UTILIDAD DE NOTIFICACIONES TOAST
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const borderColor = type === 'success' ? 'border-vault-cyan' : 'border-vault-purple';
+            const iconColor = type === 'success' ? 'text-vault-cyan' : 'text-vault-purple';
+
+            toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl bg-vault-card border ${borderColor} text-white text-xs font-semibold shadow-2xl transform transition-all duration-300`;
+            toast.innerHTML = `<i class="ph-fill ph-check-circle ${iconColor} text-lg"></i><span>${message}</span>`;
+
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 300);
+            }, 2600);
+        }
+    </script>
+</body>
+</html>
